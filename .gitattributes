@@ -1,2 +1,114 @@
-# Auto detect text files and perform LF normalization
+# # 技術實作計畫 (Implementation Plan) — 「街舞舞種」文化推廣形象官網
+
+本文件依據 `PRD.md` 制定，嚴格遵守 **純 HTML5 + 原生 CSS3 (`style.css`) + 原生 ES6+ JavaScript (`script.js`)** 之零框架規範，提供可直接執行的工程施工藍圖。
+
+---
+
+## 階段一：專案骨架與共用設計系統建置 (`style.css`)
+
+### 1.1 建立檔案結構
+在專案根目錄建立以下 6 個空白檔案：
+* `index.html`、`team.html`、`services.html`、`contact.html`
+* `style.css`、`script.js`
+
+### 1.2 `style.css` 設計規範與 `:root` 變數定義
+在 `style.css` 頂部建立全域 Reset 與設計系統變數：
+```css
+:root {
+  /* 核心品牌色票 */
+  --bg-primary: #121212;
+  --bg-surface: #1E1E1E;
+  --bg-surface-hover: #282828;
+  --color-accent-primary: #FF5500;
+  --color-accent-primary-hover: #E04B00;
+  --color-accent-secondary: #00E5FF;
+
+  /* 文字色票 */
+  --text-primary: #F5F5F5;
+  --text-secondary: #B0B0B0;
+  --text-dark: #121212;ss
+
+  /* 版面與間距系統 */
+  --container-max: 1200px;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1.5rem;
+  --spacing-lg: 3rem;
+  --spacing-xl: 5rem;
+  --border-radius: 8px;
+  --transition-fast: 0.25s ease;
+}
+```
+
+### 1.3 全站共用元件樣式規劃
+* **頂部導覽列 (`.site-header`)：** 使用 `display: flex; justify-content: space-between; align-items: center;`，固定於頂部 (`position: sticky; top: 0; z-index: 100;`)，包含 `.nav-links` 與當前頁面高亮樣式 `.nav-links a.active`。
+* **核心 CTA 按鈕系統 (`.btn-primary`, `.btn-secondary`, `.btn-track-cta`)：**
+  * `.btn-primary` 使用 `--color-accent-primary` (`#FF5500`) 搭配高對比文字，設定 Hover 微幅上移 (`transform: translateY(-2px)`) 與發光陰影。
+* **RWD 響應式斷點媒體查詢 (`@media`)：**
+  * `@media (max-width: 1024px)`：將 4 欄 Grid 降為 2 欄 (`grid-template-columns: repeat(2, 1fr)`)。
+  * `@media (max-width: 768px)`：
+    * 所有多欄 Grid 強制轉為單欄 (`grid-template-columns: 1fr`)。
+    * 顯示手機版漢堡按鈕 (`.menu-toggle`)，隱藏桌面版橫向選單，改為垂直展開抽屜選單 (`.nav-links.open`)。
+
+---
+
+## 階段二：四個 HTML5 語意化頁面開發
+
+所有頁面皆須包含標準 `<meta name="viewport" content="width=device-width, initial-scale=1.0">`、引入 `style.css` 與在 `</body>` 前引入 `script.js`。
+
+### 2.1 `index.html`（首頁）
+* `<header>`：品牌識別與 4 頁相對路徑導覽列（`首頁` 預設掛載 `class="active"`）。
+* `<main>`：
+  * `<section class="hero">`：主標題 `<h1>`、文化推廣副標、主要導流按鈕（帶有 `data-cta="hero-youtube"` 屬性供點擊追蹤）。
+  * `<section class="styles-grid">`：4 張 `<article class="style-card">`（Hip-Hop、Popping、House、Locking），每張卡片含舞種徽章（`#00E5FF` 邊框）、特色簡介與影片導流連結。
+  * `<section class="stats-banner">`：3 組推廣里程碑數字（Flexbox 橫向排列，手機版單欄堆疊）。
+  * `<section class="cta-banner">`：全站底部導流轉換區塊。
+* `<footer>`：版權宣告、快速導覽連結與官方社群導流入口。
+
+### 2.2 `team.html`（專業團隊）
+* `<main>`：
+  * `<section class="page-header">`：`<h1>` 頁面標題與團隊推廣使命簡介。
+  * `<section class="team-grid">`：4 張 `<article class="instructor-card">`，分別呈現 Hip-Hop、Popping、House、Locking 四位資深推廣講師的頭像佔位區、舞風標籤、3 項代表經歷 `<ul>` 與個人精華影片導流按鈕。
+  * `<section class="culture-note">`：跨舞種文化交流理念區塊。
+
+### 2.3 `services.html`（服務項目）
+* `<main>`：
+  * `<section class="page-header">`：`<h1>` 推廣服務與體驗項目總覽。
+  * `<section class="services-grid">`：3 張 `<article class="service-card">`（校園社團講座、零基礎週末體驗營、企業團隊工作坊），列出適合對象、時長與內容亮點。
+  * `<section class="process-timeline">`：4 步驟合作流程區塊（CSS Grid 4 欄，手機版單欄）。
+  * `<section class="faq-section">`：4 組 FAQ 手風琴元件（`.faq-item` 包含 `.faq-question` 按鈕與 `.faq-answer` 內容面板）。
+
+### 2.4 `contact.html`（聯絡方式）
+* `<main>`：
+  * `<section class="page-header">`：`<h1>` 聯絡與合作諮詢。
+  * `<section class="contact-layout">`（CSS Grid 雙欄配置，手機版 `<= 768px` 轉為單欄）：
+    * 左側 `<form id="contactForm" novalidate>`：包含姓名、Email、諮詢項目 `<select>`、感興趣的舞種核取方塊、訊息 `<textarea>` 與送出按鈕，每個欄位下方預留 `<span class="error-msg">` 供原生 JS 顯示錯誤提示。
+    * 右側 `<aside class="contact-info">`：官方 Email、據點資訊，以及醒目的社群頻道導流卡片（YouTube / IG / LINE）。
+
+---
+
+## 階段三：原生 JavaScript 互動功能實作 (`script.js`)
+
+所有邏輯封裝於 `document.addEventListener('DOMContentLoaded', () => { ... })` 中，確保 DOM 載入完成後執行：
+
+1. **手機版導覽列漢堡選單切換 (Mobile Navigation Toggle)：**
+   * 監聽 `.menu-toggle` 的 `click` 事件，切換 `.nav-links` 的 `.open` 類別，並同步更新 `aria-expanded` 無障礙屬性。
+2. **導覽列當前頁面自動高亮 (Active Nav Highlighter)：**
+   * 讀取 `window.location.pathname` 檔名，自動比對 `<nav>` 內 `<a>` 的 `href` 屬性，動態加上 `.active` 樣式（預設根路徑對應 `index.html`）。
+3. **導流 CTA 點擊率追蹤模擬器 (CTA Click Tracking)：**
+   * 選取所有帶有 `.btn-track-cta` 類別的導流按鈕，監聽點擊事件並將點擊次數記錄於 `localStorage`（如 `streetdance_cta_clicks`），便於驗證導流轉換埋點是否正常觸發。
+4. **服務頁 FAQ 手風琴互動 (`services.html` 專用)：**
+   * 若頁面存在 `.faq-question`，綁定點擊事件切換對應 `.faq-item` 的 `.active` 狀態，實現平滑展開與收合。
+5. **聯絡表單即時驗證與回饋 (`contact.html` 專用)：**
+   * 監聽 `#contactForm` 的 `submit` 事件，呼叫 `e.preventDefault()`。
+   * 檢查必填欄位（姓名不可為空、Email 需符合正則表達式 `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`、諮詢類型必選）。
+   * 驗證失敗時在對應欄位下方顯示紅色提示文字；驗證通過時隱藏表單並顯示「感謝您的諮詢，推廣團隊將於 24 小時內與您聯繫」的成功確認卡片。
+
+---
+
+## 階段四：交付前驗收清單 (QA Checklist)
+
+* [ ] **技術合規檢查：** 全專案無任何 CDN 框架連結、無行內樣式、HTML5 語意標籤正確使用。
+* [ ] **路徑連通性測試：** 4 個頁面之間點擊導覽列與頁尾連結皆可正常跳轉，無 404 斷鏈。
+* [ ] **RWD 斷點測試：** 在瀏覽器開發者工具切換 `1440px`（桌面）、`820px`（平板）、`375px`（手機）寬度，確認在 `<= 768px` 時所有區塊皆正確轉為單欄且無水平捲軸溢出。
+* [ ] **互動功能測試：** 手機選單開合正常、FAQ 手風琴可正常展開、聯絡表單空值攔截與送出成功狀態正常運作。Auto detect text files and perform LF normalization
 * text=auto
