@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聯絡方式｜街舞舞種 STREET DANCE CULTURE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo">
+        <span>STREET DANCE</span>
+        <span class="brand-badge">CULTURE</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="開啟導覽選單" aria-expanded="false">☰</button>
+      <nav aria-label="主導覽列">
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="index.html" class="nav-link">首頁</a></li>
+          <li><a href="team.html" class="nav-link">專業團隊</a></li>
+          <li><a href="services.html" class="nav-link">服務項目</a></li>
+          <li><a href="contact.html" class="nav-link active">聯絡方式</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <span class="section-tag">CONNECT & FOLLOW</span>
+        <h1 class="section-title">聯絡我們與官方影音頻道</h1>
+        <p class="section-desc" style="max-width: 640px; margin: 0 auto;">
+          無論你想報名新手體驗營、邀請講師舉辦校園講座，或追蹤每週更新的免費街舞教學影片，都能在這裡立即聯繫我們。
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container grid-2">
+        <!-- 左側：預約與合作表單 -->
+        <div class="form-box">
+          <h2 class="card-title" style="margin-bottom: 8px;">線上預約與合作諮詢</h2>
+          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
+            填寫下方資訊，推廣團隊將於 24 小時內透過 Email 或 LINE 與你聯繫。
+          </p>
+
+          <form id="contactForm" novalidate>
+            <div class="form-group">
+              <label for="userName" class="form-label">您的姓名 / 單位名稱 *</label>
+              <input type="text" id="userName" class="form-control" placeholder="例如：王小明 / 國立政治大學熱舞社">
+              <div class="error-msg" id="nameError">請輸入您的姓名或單位名稱</div>
+            </div>
+
+            <div class="form-group">
+              <label for="userContact" class="form-label">Email 或 LINE ID *</label>
+              <input type="text" id="userContact" class="form-control" placeholder="例如：name@example.com 或 LINE ID">
+              <div class="error-msg" id="contactError">請輸入有效的 Email 或 LINE ID 以便聯繫</div>
+            </div>
+
+            <div class="form-group">
+              <label for="serviceType" class="form-label">想諮詢的推廣項目</label>
+              <select id="serviceType" class="form-control">
+                <option value="beginner">零基礎週末體驗營</option>
+                <option value="campus">校園社團文化講座</option>
+                <option value="corporate">企業 Team Building 工作坊</option>
+                <option value="other">其他文化推廣合作</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="userMessage" class="form-label">補充說明或感興趣的舞種</label>
+              <textarea id="userMessage" rows="4" class="form-control" placeholder="例如：想體驗 Hip-Hop 與 Locking，預計參與人數約 20 人..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">送出諮詢表單</button>
+
+            <div class="form-success" id="formSuccess">
+              <strong>✓ 已成功收到您的諮詢！</strong><br>
+              我們將於 1 個工作天內主動與您聯繫，也歡迎直接加入右側官方 LINE 帳號加速確認。
+            </div>
+          </form>
+        </div>
+
+        <!-- 右側：官方社群導流中心（15% KPI 核心轉換區） -->
+        <div>
+          <div class="form-box" style="margin-bottom: 24px;">
+            <span class="section-tag">OFFICIAL CHANNELS</span>
+            <h2 class="card-title" style="margin-bottom: 8px;">追蹤官方社群，免費看完整教學</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
+              每週更新四大舞種基本律動分解影片與經典歌單，立即追蹤不錯過最新推廣活動：
+            </p>
+
+            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="social-card" data-track-cta="Contact-YouTube頻道">
+              <div>
+                <strong style="display: block; font-size: 1.05rem;">YouTube｜街舞舞種教學頻道</strong>
+                <small style="color: var(--text-muted);">觀看 10 分鐘零基礎律動分解與經典歌單</small>
+              </div>
+              <span style="color: var(--accent-primary); font-weight: 700;">前往觀看 ↗</span>
+            </a>
+
+            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-card" data-track-cta="Contact-Instagram">
+              <div>
+                <strong style="display: block; font-size: 1.05rem;">Instagram｜@streetdance.culture</strong>
+                <small style="color: var(--text-muted);">查看講師示範短片、週末體驗營最新場次</small>
+              </div>
+              <span style="color: var(--accent-secondary); font-weight: 700;">立即追蹤 ↗</span>
+            </a>
+
+            <a href="https://line.me" target="_blank" rel="noopener noreferrer" class="social-card" data-track-cta="Contact-LINE官方帳號">
+              <div>
+                <strong style="display: block; font-size: 1.05rem;">LINE 官方帳號｜一對一課程諮詢</strong>
+                <small style="color: var(--text-muted);">領取《四大舞種入門懶人包》與體驗優惠</small>
+              </div>
+              <span style="color: var(--accent-secondary); font-weight: 700;">加入好友 ↗</span>
+            </a>
+          </div>
+
+          <div class="card" style="padding: 22px 28px;">
+            <div class="card-tag">STUDIO & OFFICE</div>
+            <p style="font-size: 0.95rem; color: var(--text-muted);">
+              <strong>推廣據點：</strong>台北市文山區 / 信義區合作排練空間<br>
+              <strong>服務時間：</strong>週二至週日 13:00 – 21:30
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <strong style="color: var(--text-main); font-family: var(--font-display); font-size: 1.2rem;">STREET DANCE CULTURE</strong>
+          <p style="margin-top: 6px;">致力於推廣純粹、友善且具文化深度的四大街舞教育。</p>
+        </div>
+        <div class="footer-links">
+          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-YouTube">YouTube 頻道</a>
+          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-Instagram">Instagram</a>
+          <a href="https://line.me" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-LINE">LINE 官方帳號</a>
+        </div>
+      </div>
+      <p>© 2026 街舞舞種 Street Dance Culture. All Rights Reserved.</p>
+    </div>
+  </footer>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
