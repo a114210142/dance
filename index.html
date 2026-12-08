@@ -1,280 +1,4 @@
-/**
- * Street Dance Culture - 全站原生 JavaScript 互動模組
- * 嚴格遵守零框架原則，所有功能皆為防禦性設計（跨分頁不報錯）
- */
-
-document.addEventListener('DOMContentLoaded', () => {
-  initMobileNav();
-  initStyleFilterAndModal();
-  initFaqAccordion();
-  initInstructorBioToggle();
-  initDanceStyleQuiz();
-  initContactFormAndPreselect();
-  initOutboundTracking();
-});
-
-/* ==========================================================================
-   1. 手機版漢堡選單切換 (全站共用)
-   ========================================================================== */
-function initMobileNav() {
-  const navToggle = document.getElementById('navToggle');
-  const navMenu = document.getElementById('navMenu');
-
-  if (!navToggle || !navMenu) return;
-
-  navToggle.addEventListener('click', () => {
-    const isOpen = navMenu.classList.toggle('open');
-    navToggle.setAttribute('aria-expanded', String(isOpen));
-  });
-}
-
-/* ==========================================================================
-   2. 首頁 (index.html)：四大舞種篩選與動作拆解 Modal
-   ========================================================================== */
-function initStyleFilterAndModal() {
-  const filterBtns = document.querySelectorAll('[data-filter]');
-  const styleCards = document.querySelectorAll('[data-style-category]');
-  const modal = document.getElementById('styleModal');
-  const modalClose = document.getElementById('modalClose');
-
-  // 舞種深度資料庫
-  const styleDetails = {
-    hiphop: {
-      title: 'HIP-HOP 嘻哈街舞',
-      bpm: '85 – 115 BPM｜核心律動：Bounce & Rock',
-      desc: '誕生於 1970 年代紐約布朗克斯區，強調身體隨重拍上下律動（Bounce）與前後搖擺（Rock），高度重視個人態度與音樂性。',
-      moves: [
-        'Running Man（經典跑馬步，訓練重心轉換）',
-        'Steve Martin（派對招牌肩部與步伐律動）',
-        'Salsa Step（融合拉丁腳步的流暢踩點）'
-      ],
-      playlist: 'https://www.youtube.com/results?search_query=old+school+hip+hop+dance+practice+music'
-    },
-    popping: {
-      title: 'POPPING 機械震感舞',
-      bpm: '90 – 120 BPM｜核心律動：Hit & Isolation',
-      desc: '發源於加州弗雷斯諾（Fresno），透過肌肉瞬間收縮與放鬆產生視覺震動（Pop/Hit），結合電流（Wave）與定格技巧。',
-      moves: [
-        'Arm Wave（手臂電流波浪控制）',
-        'Fresno（左右重心切換配合肌肉震點）',
-        'Boogaloo Roll（胸腔、骨盆與膝蓋的立體畫圓）'
-      ],
-      playlist: 'https://www.youtube.com/results?search_query=popping+funk+dance+music+mix'
-    },
-    house: {
-      title: 'HOUSE 浩室舞',
-      bpm: '118 – 130 BPM｜核心律動：Jacking & Footwork',
-      desc: '起源於芝加哥與紐約地下俱樂部，在快速輕快的電子節拍下，以流暢複雜的腳步（Footwork）與脊椎波浪律動（Jack）聞名。',
-      moves: [
-        'The Jack（驅動全身上下起伏的核心脊椎律動）',
-        'Pas De Bourree（三拍快速交叉腳步）',
-        'Lofting（貼近地板的流暢翻滾與地面動作）'
-      ],
-      playlist: 'https://www.youtube.com/results?search_query=house+dance+music+playlist'
-    },
-    locking: {
-      title: 'LOCKING 鎖舞',
-      bpm: '110 – 130 BPM｜核心律動：Lock & Point',
-      desc: '由 Don Campbell 創立於洛杉磯，搭配熱鬧的 Funk 音樂，在快速旋轉手腕後突然「定格（Lock）」，充滿戲劇張力與互動幽默感。',
-      moves: [
-        'Uncle Sam Point（極具舞台張力的經典指人動作）',
-        'Wrist Twirl & Lock（手腕快速翻轉後瞬間定住）',
-        'Scoobot（結合跳躍與踢腿的招牌歡樂步伐）'
-      ],
-      playlist: 'https://www.youtube.com/results?search_query=locking+funk+dance+music'
-    }
-  };
-
-  // 篩選按鈕事件
-  if (filterBtns.length && styleCards.length) {
-    filterBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        filterBtns.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const target = btn.getAttribute('data-filter');
-        styleCards.forEach((card) => {
-          const cat = card.getAttribute('data-style-category');
-          card.style.display = target === 'all' || target === cat ? 'flex' : 'none';
-        });
-      });
-    });
-  }
-
-  // 開啟 Modal 事件
-  const detailBtns = document.querySelectorAll('[data-open-style]');
-  if (modal && detailBtns.length) {
-    detailBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const key = btn.getAttribute('data-open-style');
-        const info = styleDetails[key];
-        if (!info) return;
-
-        document.getElementById('modalTitle').textContent = info.title;
-        document.getElementById('modalBpm').textContent = info.bpm;
-        document.getElementById('modalDesc').textContent = info.desc;
-
-        const moveList = document.getElementById('modalMoves');
-        moveList.innerHTML = info.moves.map((m) => `<li>${m}</li>`).join('');
-
-        const ytLink = document.getElementById('modalYoutubeLink');
-        ytLink.href = info.playlist;
-
-        modal.classList.add('active');
-      });
-    });
-
-    modalClose?.addEventListener('click', () => modal.classList.remove('active'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('active');
-    });
-  }
-}
-
-/* ==========================================================================
-   3. 首頁 (index.html)：新手 FAQ 手風琴開合
-   ========================================================================== */
-function initFaqAccordion() {
-  const headers = document.querySelectorAll('.accordion-header');
-  if (!headers.length) return;
-
-  headers.forEach((header) => {
-    header.addEventListener('click', () => {
-      const item = header.parentElement;
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.accordion-item').forEach((el) => el.classList.remove('open'));
-      if (!isOpen) item.classList.add('open');
-    });
-  });
-}
-
-/* ==========================================================================
-   4. 專業團隊 (team.html)：講師詳細經歷收合
-   ========================================================================== */
-function initInstructorBioToggle() {
-  const toggleBtns = document.querySelectorAll('[data-toggle-bio]');
-  if (!toggleBtns.length) return;
-
-  toggleBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const card = btn.closest('.card');
-      const extra = card?.querySelector('.bio-extra');
-      if (!extra) return;
-
-      const isShown = extra.classList.toggle('show');
-      btn.textContent = isShown ? '收合講師理念 ▲' : '查看授課理念與代表資歷 ▼';
-    });
-  });
-}
-
-/* ==========================================================================
-   5. 服務項目 (services.html)：30 秒適合你的舞種小測驗
-   ========================================================================== */
-function initDanceStyleQuiz() {
-  const optionBtns = document.querySelectorAll('.quiz-option-btn');
-  const resultBox = document.getElementById('quizResult');
-  if (!optionBtns.length || !resultBox) return;
-
-  const recommendations = {
-    hiphop: {
-      name: 'HIP-HOP 嘻哈街舞',
-      reason: '你喜歡自然隨性的節奏感與自在展現態度，Hip-Hop 的 Bounce 律動最能讓你快速融入音樂！'
-    },
-    popping: {
-      name: 'POPPING 機械震感舞',
-      reason: '你對身體控制與精準細節充滿興趣，練習肌肉震點與電流波浪會帶給你滿滿的成就感！'
-    },
-    house: {
-      name: 'HOUSE 浩室舞',
-      reason: '你熱愛輕快節奏與流暢的腳步移動，House 能讓你在揮灑汗水中體驗極致的自由與釋放！'
-    },
-    locking: {
-      name: 'LOCKING 鎖舞',
-      reason: '你個性熱情、喜歡歡樂且具舞台感染力的互動，Locking 充滿活力的 Funk 節奏就是你的最佳拍檔！'
-    }
-  };
-
-  optionBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      optionBtns.forEach((b) => b.classList.remove('selected'));
-      btn.classList.add('selected');
-
-      const styleKey = btn.getAttribute('data-recommend');
-      const rec = recommendations[styleKey];
-      if (!rec) return;
-
-      document.getElementById('quizStyleName').textContent = rec.name;
-      document.getElementById('quizStyleReason').textContent = rec.reason;
-      resultBox.style.display = 'block';
-    });
-  });
-}
-
-/* ==========================================================================
-   6. 聯絡方式 (contact.html)：URL 參數自動帶入與表單驗證
-   ========================================================================== */
-function initContactFormAndPreselect() {
-  const form = document.getElementById('contactForm');
-  const serviceSelect = document.getElementById('serviceType');
-
-  // 讀取 URL 查詢參數（例如 contact.html?plan=campus）
-  if (serviceSelect) {
-    const params = new URLSearchParams(window.location.search);
-    const plan = params.get('plan');
-    if (plan) {
-      serviceSelect.value = plan;
-    }
-  }
-
-  if (!form) return;
-
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    let isValid = true;
-
-    const nameInput = document.getElementById('userName');
-    const contactInput = document.getElementById('userContact');
-
-    // 驗證姓名
-    const nameErr = document.getElementById('nameError');
-    if (!nameInput.value.trim()) {
-      nameErr.style.display = 'block';
-      isValid = false;
-    } else {
-      nameErr.style.display = 'none';
-    }
-
-    // 驗證聯絡方式
-    const contactErr = document.getElementById('contactError');
-    if (!contactInput.value.trim()) {
-      contactErr.style.display = 'block';
-      isValid = false;
-    } else {
-      contactErr.style.display = 'none';
-    }
-
-    if (isValid) {
-      const successBox = document.getElementById('formSuccess');
-      successBox.style.display = 'block';
-      form.reset();
-    }
-  });
-}
-
-/* ==========================================================================
-   7. 全站導流轉換追蹤（15% KPI 數據記錄器）
-   ========================================================================== */
-function initOutboundTracking() {
-  const ctaLinks = document.querySelectorAll('[data-track-cta]');
-  ctaLinks.forEach((link) => {
-    link.addEventListener('click', () => {
-      const label = link.getAttribute('data-track-cta');
-      const count = Number(localStorage.getItem('sdc_outbound_clicks') || 0) + 1;
-      localStorage.setItem('sdc_outbound_clicks', String(count));
-      console.info(`[KPI 導流追蹤] 目標平台：${label}｜累計導流點擊次數：${count}`);
-    });
-  });
-}<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
@@ -306,8 +30,20 @@ function initOutboundTracking() {
     </div>
   </header>
 
+  <!-- 街頭動態跑馬燈 -->
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker-track">
+      <span class="ticker-item">HIP-HOP · POPPING · HOUSE · LOCKING</span>
+      <span class="ticker-item">★ PEACE · LOVE · UNITY · HAVING FUN ★</span>
+      <span class="ticker-item">ZERO EXPERIENCE WELCOME · 從零開始感受街頭律動</span>
+      <span class="ticker-item">HIP-HOP · POPPING · HOUSE · LOCKING</span>
+      <span class="ticker-item">★ PEACE · LOVE · UNITY · HAVING FUN ★</span>
+      <span class="ticker-item">ZERO EXPERIENCE WELCOME · 從零開始感受街頭律動</span>
+    </div>
+  </div>
+
   <main>
-    <!-- Hero 視覺主區 -->
+    <!-- 1. Hero 視覺主區 + Web Audio API 節拍試聽器 -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
@@ -324,10 +60,10 @@ function initOutboundTracking() {
           </div>
         </div>
 
-        <aside class="hero-visual-card" aria-label="街舞節拍指示器">
+        <aside class="hero-visual-card" aria-label="互動街舞節拍試聽器">
           <div class="bpm-meter">
             <div>
-              <small style="color: var(--text-muted);">GROOVE MONITOR</small>
+              <small style="color: var(--text-muted);">INTERACTIVE BEAT SYNTH</small>
               <div class="bpm-value">85 – 130 BPM</div>
             </div>
             <div class="equalizer" aria-hidden="true">
@@ -338,18 +74,41 @@ function initOutboundTracking() {
               <div class="eq-bar"></div>
             </div>
           </div>
-          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 16px;">
-            「先聽見音樂的節拍，再讓身體自然回應。」<br>
-            四大經典舞種涵蓋從 85 BPM 沉穩重拍到 130 BPM 輕快電子律動，無論你的個性內斂或外放，都能找到專屬舞台。
+          <p style="color: var(--text-muted); font-size: 0.92rem;">
+            點擊下方按鈕直接試聽四大舞種的典型節拍速度，感受不同音樂律動：
           </p>
-          <a href="services.html" style="color: var(--accent-secondary); font-weight: 700; font-size: 0.92rem;">
+          <div class="synth-grid">
+            <button type="button" class="btn btn-ghost btn-sm" data-play-bpm="95">▶ Hip-Hop (95 BPM)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-play-bpm="108">▶ Popping (108 BPM)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-play-bpm="125">▶ House (125 BPM)</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-play-bpm="118">▶ Locking (118 BPM)</button>
+          </div>
+          <a href="services.html" style="color: var(--accent-secondary); font-weight: 700; font-size: 0.9rem;">
             不知道該選哪一種？點此進行 30 秒舞種測驗 →
           </a>
         </aside>
       </div>
     </section>
 
-    <!-- 四大舞種核心介紹區 -->
+    <!-- 2. 動態數據亮點列 -->
+    <div class="container">
+      <section class="stats-bar" aria-label="文化推廣成果數據">
+        <div>
+          <div class="stat-number" data-count-target="120" data-count-suffix="+ 場">0</div>
+          <div class="stat-label">大專院校與企業推廣講座</div>
+        </div>
+        <div>
+          <div class="stat-number" data-count-target="3500" data-count-suffix="+ 人">0</div>
+          <div class="stat-label">零基礎學員成功踏出第一步</div>
+        </div>
+        <div>
+          <div class="stat-number" data-count-target="4" data-count-suffix=" 大舞種">0</div>
+          <div class="stat-label">系統化文化脈絡與基本功教學</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. 四大舞種核心介紹區（附實景攝影照片） -->
     <section class="section" id="styles-explorer">
       <div class="container">
         <div class="section-header">
@@ -370,8 +129,14 @@ function initOutboundTracking() {
           <!-- Hip-Hop -->
           <article class="card" data-style-category="hiphop">
             <div>
+              <div class="photo-frame">
+                <img src="https://plus.unsplash.com/premium_photo-1682089706055-d5ef14dc14e4?fm=jpg&q=60&w=1200&auto=format&fit=crop" alt="Hip-Hop 嘻哈街舞實拍" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">85 – 115 BPM · BOUNCE & ROCK</span>
+                  <span class="photo-caption-title">HIP-HOP 嘻哈街舞</span>
+                </div>
+              </div>
               <div class="card-tag">NEW YORK BRONX · 1970s</div>
-              <h3 class="card-title">HIP-HOP 嘻哈街舞</h3>
               <p class="card-text">
                 最具代表性的街頭派對文化，強調身體隨重拍上下律動（Bounce）與前後搖擺（Rock），重視自由即興與個人風格表現。
               </p>
@@ -382,8 +147,14 @@ function initOutboundTracking() {
           <!-- Popping -->
           <article class="card" data-style-category="popping">
             <div>
+              <div class="photo-frame">
+                <img src="https://dancebibles.com/wp-content/uploads/popping.jpg" alt="Popping 機械震感舞實拍" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">90 – 120 BPM · HIT & WAVE</span>
+                  <span class="photo-caption-title">POPPING 機械震感舞</span>
+                </div>
+              </div>
               <div class="card-tag">CALIFORNIA FRESNO · 1970s</div>
-              <h3 class="card-title">POPPING 機械震感舞</h3>
               <p class="card-text">
                 透過肌肉瞬間收縮與放鬆產生視覺震點（Hit），結合電流波浪（Wave）與定格技巧，展現極致的身體控制美學。
               </p>
@@ -394,10 +165,16 @@ function initOutboundTracking() {
           <!-- House -->
           <article class="card" data-style-category="house">
             <div>
+              <div class="photo-frame">
+                <img src="https://www.decibel-danse.com/wp-content/uploads/2024/07/indoor-hip-hop-group-dancers-action-breakdance-performance-together-rehearsal-inside-practice-freestyle-talented-people-with-skill-exercise-energy-entertainment_590464-359326-1.jpg" alt="House 浩室舞排練實拍" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">118 – 130 BPM · JACK & FOOTWORK</span>
+                  <span class="photo-caption-title">HOUSE 浩室舞</span>
+                </div>
+              </div>
               <div class="card-tag">CHICAGO & NEW YORK · 1980s</div>
-              <h3 class="card-title">HOUSE 浩室舞</h3>
               <p class="card-text">
-                在輕快流暢的電子節拍下，以靈活多變的腳步（Footwork）與全身脊椎波浪律動（Jacking）傳遞純粹的派對自由感。
+                在輕快流暢的電子節拍下，以靈活多變的腳步（Footwork）與脊椎波浪律動（Jacking）傳遞純粹的派對自由感。
               </p>
             </div>
             <button class="btn btn-secondary" data-open-style="house">查看經典動作與推薦歌單</button>
@@ -406,8 +183,14 @@ function initOutboundTracking() {
           <!-- Locking -->
           <article class="card" data-style-category="locking">
             <div>
+              <div class="photo-frame">
+                <img src="https://cdn.prod.website-files.com/5e2b8863ba7fff8df8949888/5fb5779d4ad8ff081b056ff9_2.jpg" alt="Locking 鎖舞實拍" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">110 – 130 BPM · LOCK & POINT</span>
+                  <span class="photo-caption-title">LOCKING 鎖舞</span>
+                </div>
+              </div>
               <div class="card-tag">LOS ANGELES · 1970s</div>
-              <h3 class="card-title">LOCKING 鎖舞</h3>
               <p class="card-text">
                 搭配熱情奔放的 Funk 音樂，在快速旋轉手腕後突然「定格（Lock）」，融合誇張肢體語言與舞台互動幽默感。
               </p>
@@ -418,7 +201,310 @@ function initOutboundTracking() {
       </div>
     </section>
 
-    <!-- 新手常見迷思 FAQ -->
+    <!-- 4. 零基礎 4 步驟學習路線圖 -->
+    <section class="section" style="border-top: 1px solid var(--border-color); background: rgba(24, 26, 34, 0.35);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">BEGINNER ROADMAP</span>
+          <h2 class="section-title">零基礎新手 4 步驟入門路線</h2>
+          <p class="section-desc">不用擔心沒基礎，跟著我們設計的四階段循序漸進體驗街舞樂趣。</p>
+        </div>
+
+        <div class="grid-4">
+          <div class="step-card">
+            <div class="step-number">01</div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 10px;">聽懂節拍與律動</h3>
+            <p style="color: var(--text-muted); font-size: 0.94rem;">
+              從認識鼓點（Kick 與 Snare）開始，練習身體自然點頭與膝蓋彈性，建立最核心的 Groove 節奏感。
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">02</div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 10px;">找到命定舞種</h3>
+            <p style="color: var(--text-muted); font-size: 0.94rem;">
+              透過 30 秒舞種測驗與週末體驗營，實際感受 Hip-Hop、Popping、House 與 Locking 的不同魅力。
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">03</div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 10px;">拆解基礎步伐</h3>
+            <p style="color: var(--text-muted); font-size: 0.94rem;">
+              不急著背複雜排舞，將重心放在 3 到 5 個經典基礎動作（Foundation），把每個動作練得穩固帥氣。
+            </p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-number">04</div>
+            <h3 style="font-size: 1.2rem; margin-bottom: 10px;">享受音樂與交流</h3>
+            <p style="color: var(--text-muted); font-size: 0.94rem;">
+              將學會的基礎動作自由串聯，在輕鬆友善的團體練習與派對交流中，展現專屬於你的個人風格。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. 四大舞種代表講師精選預覽 -->
+    <section class="section" id="featured-instructors" style="border-top: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">CULTURE AMBASSADORS PREVIEW</span>
+          <h2 class="section-title">四大舞種代表講師精選預覽</h2>
+          <p class="section-desc">由四位舞齡超過 10 年的資深推廣講師領軍，用最友善、零門檻的方式帶你愛上街舞文化。</p>
+        </div>
+
+        <div class="grid-2">
+          <!-- 講師 1：A-KEN -->
+          <article class="card">
+            <div>
+              <div class="photo-frame" style="height: 200px;">
+                <img src="https://plus.unsplash.com/premium_photo-1682089706055-d5ef14dc14e4?fm=jpg&q=60&w=1200&auto=format&fit=crop" alt="Hip-Hop 推廣主理人陳律動 A-KEN" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">HIP-HOP · 舞齡 12 年</span>
+                  <span class="photo-caption-title">陳律動｜A-KEN</span>
+                </div>
+              </div>
+              <div class="dancer-meta-tags">
+                <span class="meta-pill">Old School 派對律動</span>
+                <span class="meta-pill">獨創 3 步驟節拍呼吸法</span>
+              </div>
+              <p class="card-text">
+                擅長將抽象節奏感轉化為生活化口訣，帶領零基礎學員克服同手同腳的心理門檻，感受最純粹的派對律動。
+              </p>
+            </div>
+            <a href="team.html" class="btn btn-ghost">查看 A-KEN 完整履歷與歌單 →</a>
+          </article>
+
+          <!-- 講師 2：POPPER Z -->
+          <article class="card">
+            <div>
+              <div class="photo-frame" style="height: 200px;">
+                <img src="https://dancebibles.com/wp-content/uploads/popping.jpg" alt="Popping 推廣講師林震點 POPPER Z" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">POPPING · 舞齡 11 年</span>
+                  <span class="photo-caption-title">林震點｜POPPER Z</span>
+                </div>
+              </div>
+              <div class="dancer-meta-tags">
+                <span class="meta-pill">肌肉震點與電流波浪</span>
+                <span class="meta-pill">運動科學不傷關節教學</span>
+              </div>
+              <p class="card-text">
+                結合解剖學肌群發力原理，讓久坐上班族也能用安全精準的方式控制肌肉震感，體驗肢體如樂器般的精準律動。
+              </p>
+            </div>
+            <a href="team.html" class="btn btn-ghost">查看 POPPER Z 完整履歷與歌單 →</a>
+          </article>
+
+          <!-- 講師 3：SOUL M -->
+          <article class="card">
+            <div>
+              <div class="photo-frame" style="height: 200px;">
+                <img src="https://www.decibel-danse.com/wp-content/uploads/2024/07/indoor-hip-hop-group-dancers-action-breakdance-performance-together-rehearsal-inside-practice-freestyle-talented-people-with-skill-exercise-energy-entertainment_590464-359326-1.jpg" alt="House 推廣講師蘇流暢 SOUL M" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">HOUSE · 舞齡 10 年</span>
+                  <span class="photo-caption-title">蘇流暢｜SOUL M</span>
+                </div>
+              </div>
+              <div class="dancer-meta-tags">
+                <span class="meta-pill">輕快腳步與脊椎波浪</span>
+                <span class="meta-pill">都市夜跑級有氧紓壓</span>
+              </div>
+              <p class="card-text">
+                長期活躍於地下電子派對圈，將輕快腳步化為高紓壓有氧律動，不死背排舞，讓你在自由流汗中徹底釋放壓力。
+              </p>
+            </div>
+            <a href="team.html" class="btn btn-ghost">查看 SOUL M 完整履歷與歌單 →</a>
+          </article>
+
+          <!-- 講師 4：FUNKY J -->
+          <article class="card">
+            <div>
+              <div class="photo-frame" style="height: 200px;">
+                <img src="https://cdn.prod.website-files.com/5e2b8863ba7fff8df8949888/5fb5779d4ad8ff081b056ff9_2.jpg" alt="Locking 推廣講師張定格 FUNKY J" loading="lazy">
+                <div class="photo-overlay">
+                  <span class="banner-bpm-pill">LOCKING · 舞齡 13 年</span>
+                  <span class="photo-caption-title">張定格｜FUNKY J</span>
+                </div>
+              </div>
+              <div class="dancer-meta-tags">
+                <span class="meta-pill">Funk 放克定格互動</span>
+                <span class="meta-pill">百場校園與企業破冰指定</span>
+              </div>
+              <p class="card-text">
+                極具舞台感染力與幽默感，擅長透過 Funk 音樂與雙人定格互動遊戲，在 10 分鐘內打破陌生隔閡、建立團隊默契。
+              </p>
+            </div>
+            <a href="team.html" class="btn btn-ghost">查看 FUNKY J 完整履歷與歌單 →</a>
+          </article>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+          <a href="team.html" class="btn btn-primary">認識完整專業講師團隊與試聽推薦歌單 →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. 1970s - 1980s 街舞文化演進時間軸 -->
+    <section class="section" style="border-top: 1px solid var(--border-color); background: rgba(24, 26, 34, 0.35);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">CULTURE HISTORY TIMELINE</span>
+          <h2 class="section-title">1970s – 1980s 街舞文化誕生脈絡</h2>
+          <p class="section-desc">從美國東西岸的街頭派對到地下俱樂部，看見四大舞種如何在音樂演進中誕生。</p>
+        </div>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-year">1970s 初期｜美國西岸・洛杉磯（Los Angeles）</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Locking 鎖舞在 Funk 浪潮中誕生</h3>
+            <p style="color: var(--text-muted);">
+              創始人 Don Campbell 在嘗試模仿當時流行舞步時，因獨特的停頓動作創造出「Campbellock」，並透過經典電視節目《Soul Train》風靡全美，奠定熱情互動與戲劇張力的舞台風格。
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-year">1970s 中期｜美國西岸・弗雷斯諾（Fresno）</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Popping 與 Electric Boogaloos 的身體控制革命</h3>
+            <p style="color: var(--text-muted);">
+              Boogaloo Sam 受到機器人動作與 Funk 節奏啟發，發展出透過肌肉瞬間收縮產生震動（Pop）的技巧，結合電流波浪與立體關節畫圓，將人體肢體控制推向極致。
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-year">1970s 末期｜美國東岸・紐約布朗克斯（The Bronx）</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 8px;">Hip-Hop 派對文化與 Social Dance 興起</h3>
+            <p style="color: var(--text-muted);">
+              隨著 DJ Kool Herc 開創 Breakbeat 混音技法，街區派對上的年輕人發展出自由隨性的站立律動（Bounce & Rock），強調「每個人都能在音樂裡找到自己的節奏」。
+            </p>
+          </div>
+
+          <div class="timeline-item">
+            <div class="timeline-year">1980s 初期｜美國中西部與東岸・芝加哥 & 紐約</div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 8px;">House 俱樂部文化融合多元舞步</h3>
+            <p style="color: var(--text-muted);">
+              在芝加哥 Warehouse 俱樂部電子節拍催化下，舞者將拉丁舞、踢踏舞與非洲舞蹈腳步融入輕快節奏，創造出自由無拘束的 House Dance。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. 四大舞種橫向維度對比表 -->
+    <section class="section" style="border-top: 1px solid var(--border-color);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">STYLE COMPARISON MATRIX</span>
+          <h2 class="section-title">四大舞種特色一覽對比表</h2>
+          <p class="section-desc">一張表快速掌握各舞種的音樂速度、核心發力與穿搭文化。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>舞種名稱</th>
+                <th>發源地</th>
+                <th>代表音樂曲風</th>
+                <th>常見 BPM</th>
+                <th>核心身體技術</th>
+                <th>經典穿搭特色</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Hip-Hop</strong></td>
+                <td>紐約布朗克斯</td>
+                <td>Hip-Hop / R&B / Boom Bap</td>
+                <td>85 – 115</td>
+                <td>上下律動（Bounce）、前後搖擺（Rock）</td>
+                <td>寬鬆帽 T、工裝寬褲、經典復古球鞋</td>
+              </tr>
+              <tr>
+                <td><strong>Popping</strong></td>
+                <td>加州弗雷斯諾</td>
+                <td>P-Funk / G-Funk / Electro</td>
+                <td>90 – 120</td>
+                <td>肌肉震點（Hit）、電流（Wave）、定格</td>
+                <td>合身或微寬西裝褲、紳士帽、滑順襯衫</td>
+              </tr>
+              <tr>
+                <td><strong>House</strong></td>
+                <td>芝加哥 / 紐約</td>
+                <td>House / Deep House / Garage</td>
+                <td>118 – 130</td>
+                <td>脊椎波浪（Jacking）、快速腳步（Footwork）</td>
+                <td>透氣輕便 T 恤、運動短褲或寬鬆棉褲</td>
+              </tr>
+              <tr>
+                <td><strong>Locking</strong></td>
+                <td>加州洛杉磯</td>
+                <td>Funk / Soul / Disco</td>
+                <td>110 – 130</td>
+                <td>手腕翻轉、瞬間定格（Lock）、指人（Point）</td>
+                <td>條紋長襪、吊帶褲、貝雷帽與鮮豔配色</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. 學員真實體驗回饋 -->
+    <section class="section" style="border-top: 1px solid var(--border-color); background: rgba(24, 26, 34, 0.35);">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">STUDENT STORIES</span>
+          <h2 class="section-title">零基礎學員與合作單位真實回饋</h2>
+          <p class="section-desc">聽聽同樣從零開始的他們，如何透過街舞找到生活樂趣與成就感。</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="review-card">
+            <div>
+              <div class="review-stars">★★★★★</div>
+              <p style="color: var(--text-muted); font-size: 0.95rem;">
+                「原本以為街舞教室門檻很高、怕跟不上會很尷尬，但 A-KEN 老師從聽鼓點開始教，90 分鐘的體驗營讓我第一次感受到身體跟著音樂律動的快樂！」
+              </p>
+            </div>
+            <div class="review-author">
+              <strong>林同學｜政大企管系大二</strong>
+              <span style="color: var(--accent-secondary);">Hip-Hop 體驗營</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div>
+              <div class="review-stars">★★★★★</div>
+              <p style="color: var(--text-muted); font-size: 0.95rem;">
+                「下班後久坐肩頸超僵硬，參加了 SOUL M 老師的 House 體驗課，全程跟著輕快節奏流汗超紓壓，完全不用死背複雜舞步，心情瞬間變超好。」
+              </p>
+            </div>
+            <div class="review-author">
+              <strong>陳小姐｜信義區行銷專員</strong>
+              <span style="color: var(--accent-secondary);">House 體驗營</span>
+            </div>
+          </article>
+
+          <article class="review-card">
+            <div>
+              <div class="review-stars">★★★★★</div>
+              <p style="color: var(--text-muted); font-size: 0.95rem;">
+                「部門 Team Building 邀請 FUNKY J 老師帶領 Locking 互動工作坊，平常害羞的工程師們全都笑開懷，活動結束後跨組溝通明顯變熱絡！」
+              </p>
+            </div>
+            <div class="review-author">
+              <strong>張經理｜軟體科技公司 HR</strong>
+              <span style="color: var(--accent-secondary);">企業工作坊</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. 新手常見迷思 FAQ -->
     <section class="section" style="border-top: 1px solid var(--border-color);">
       <div class="container">
         <div class="section-header">
@@ -481,470 +567,6 @@ function initOutboundTracking() {
   </div>
 
   <!-- 頁尾 -->
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <strong style="color: var(--text-main); font-family: var(--font-display); font-size: 1.2rem;">STREET DANCE CULTURE</strong>
-          <p style="margin-top: 6px;">致力於推廣純粹、友善且具文化深度的四大街舞教育。</p>
-        </div>
-        <div class="footer-links">
-          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-YouTube">YouTube 頻道</a>
-          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-Instagram">Instagram</a>
-          <a href="https://line.me" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-LINE">LINE 官方帳號</a>
-        </div>
-      </div>
-      <p>© 2026 街舞舞種 Street Dance Culture. All Rights Reserved.</p>
-    </div>
-  </footer>
-
-  <script src="js/script.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>專業團隊｜街舞舞種 STREET DANCE CULTURE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-  <header class="site-header">
-    <div class="container nav-wrapper">
-      <a href="index.html" class="brand-logo">
-        <span>STREET DANCE</span>
-        <span class="brand-badge">CULTURE</span>
-      </a>
-      <button class="nav-toggle" id="navToggle" aria-label="開啟導覽選單" aria-expanded="false">☰</button>
-      <nav aria-label="主導覽列">
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="index.html" class="nav-link">首頁</a></li>
-          <li><a href="team.html" class="nav-link active">專業團隊</a></li>
-          <li><a href="services.html" class="nav-link">服務項目</a></li>
-          <li><a href="contact.html" class="nav-link">聯絡方式</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="page-banner">
-      <div class="container">
-        <span class="section-tag">CULTURE AMBASSADORS</span>
-        <h1 class="section-title">四大舞種資深推廣講師</h1>
-        <p class="section-desc" style="max-width: 640px; margin: 0 auto;">
-          每一位講師皆擁有超過 10 年舞齡與豐富的零基礎教學經驗，擅長將複雜的街頭文化轉化為人人聽得懂、學得會的身體語言。
-        </p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container grid-2">
-        <!-- 講師 1：Hip-Hop -->
-        <article class="card">
-          <div>
-            <div class="instructor-avatar">
-              <span style="font-size: 0.85rem; color: var(--accent-secondary);">HIP-HOP SPECIALIST · 12 年資歷</span>
-              <span>陳律動｜A-KEN</span>
-            </div>
-            <h2 class="card-title">Hip-Hop 文化推廣主理人</h2>
-            <p class="card-text">
-              專精 Old School 派對律動與音樂性拆解，曾任多所大專院校熱舞社指導老師，擅長帶領零基礎學員克服「同手同腳」的心理門檻。
-            </p>
-            <div class="bio-extra">
-              <p><strong>代表資歷：</strong>全國大學街舞交流賽評審、企業文化工作坊首席講師。</p>
-              <p style="margin-top: 6px;"><strong>教學理念：</strong>「不用急著記複雜舞步，先學會跟著鼓點點頭，你就已經在跳 Hip-Hop 了。」</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
-            <button class="btn btn-ghost" data-toggle-bio>查看授課理念與代表資歷 ▼</button>
-            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-track-cta="Team-AKEN-IG">追蹤 IG 示範短片 ↗</a>
-          </div>
-        </article>
-
-        <!-- 講師 2：Popping -->
-        <article class="card">
-          <div>
-            <div class="instructor-avatar" style="border-bottom-color: var(--accent-secondary);">
-              <span style="font-size: 0.85rem; color: var(--accent-secondary);">POPPING SPECIALIST · 11 年資歷</span>
-              <span>林震點｜POPPER Z</span>
-            </div>
-            <h2 class="card-title">Popping 身體控制推廣講師</h2>
-            <p class="card-text">
-              將解剖學肌肉發力概念融入 Popping 基礎訓練，讓上班族與學生能用科學、不受傷的方式掌握肌肉震感與電流波浪。
-            </p>
-            <div class="bio-extra">
-              <p><strong>代表資歷：</strong>亞洲街舞公開賽 Popping 組四強、青少年街舞文化營總講師。</p>
-              <p style="margin-top: 6px;"><strong>教學理念：</strong>「每個人的身體都是一座精密樂器，Popping 教你重新認識自己的肌肉控制力。」</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
-            <button class="btn btn-ghost" data-toggle-bio>查看授課理念與代表資歷 ▼</button>
-            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-track-cta="Team-PopperZ-YT">觀看基礎教學 ↗</a>
-          </div>
-        </article>
-
-        <!-- 講師 3：House -->
-        <article class="card">
-          <div>
-            <div class="instructor-avatar">
-              <span style="font-size: 0.85rem; color: var(--accent-secondary);">HOUSE SPECIALIST · 10 年資歷</span>
-              <span>蘇流暢｜SOUL M</span>
-            </div>
-            <h2 class="card-title">House 俱樂部文化推廣講師</h2>
-            <p class="card-text">
-              專注於腳步節奏變化與有氧律動結合，課程氛圍輕鬆自由，特別受到下班後想透過流汗徹底釋放壓力的都會族群喜愛。
-            </p>
-            <div class="bio-extra">
-              <p><strong>代表資歷：</strong>台北地下俱樂部派對駐場舞者、國際 House Dance 交流營受邀講師。</p>
-              <p style="margin-top: 6px;"><strong>教學理念：</strong>「在 House 的音樂裡沒有標準答案，只要腳步動起來，就能感受純粹的快樂。」</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
-            <button class="btn btn-ghost" data-toggle-bio>查看授課理念與代表資歷 ▼</button>
-            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-track-cta="Team-SoulM-IG">追蹤 IG 示範短片 ↗</a>
-          </div>
-        </article>
-
-        <!-- 講師 4：Locking -->
-        <article class="card">
-          <div>
-            <div class="instructor-avatar" style="border-bottom-color: var(--accent-secondary);">
-              <span style="font-size: 0.85rem; color: var(--accent-secondary);">LOCKING SPECIALIST · 13 年資歷</span>
-              <span>張定格｜FUNKY J</span>
-            </div>
-            <h2 class="card-title">Locking 放克文化推廣講師</h2>
-            <p class="card-text">
-              擁有極具感染力的舞台魅力，擅長帶領企業團隊與校園社團透過 Locking 的互動動作打破陌生隔閡，建立團隊默契。
-            </p>
-            <div class="bio-extra">
-              <p><strong>代表資歷：</strong>台灣 Funk 文化推廣協會顧問、百場校園社團巡迴講座主講人。</p>
-              <p style="margin-top: 6px;"><strong>教學理念：</strong>「Locking 是一種能讓舞者與觀眾同時微笑的魔法舞蹈。」</p>
-            </div>
-          </div>
-          <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px;">
-            <button class="btn btn-ghost" data-toggle-bio>查看授課理念與代表資歷 ▼</button>
-            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-track-cta="Team-FunkyJ-YT">觀看基礎教學 ↗</a>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <strong style="color: var(--text-main); font-family: var(--font-display); font-size: 1.2rem;">STREET DANCE CULTURE</strong>
-          <p style="margin-top: 6px;">致力於推廣純粹、友善且具文化深度的四大街舞教育。</p>
-        </div>
-        <div class="footer-links">
-          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-YouTube">YouTube 頻道</a>
-          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-Instagram">Instagram</a>
-          <a href="https://line.me" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-LINE">LINE 官方帳號</a>
-        </div>
-      </div>
-      <p>© 2026 街舞舞種 Street Dance Culture. All Rights Reserved.</p>
-    </div>
-  </footer>
-
-  <script src="js/script.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>服務項目｜街舞舞種 STREET DANCE CULTURE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-  <header class="site-header">
-    <div class="container nav-wrapper">
-      <a href="index.html" class="brand-logo">
-        <span>STREET DANCE</span>
-        <span class="brand-badge">CULTURE</span>
-      </a>
-      <button class="nav-toggle" id="navToggle" aria-label="開啟導覽選單" aria-expanded="false">☰</button>
-      <nav aria-label="主導覽列">
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="index.html" class="nav-link">首頁</a></li>
-          <li><a href="team.html" class="nav-link">專業團隊</a></li>
-          <li><a href="services.html" class="nav-link active">服務項目</a></li>
-          <li><a href="contact.html" class="nav-link">聯絡方式</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="page-banner">
-      <div class="container">
-        <span class="section-tag">PROMOTION PROGRAMS</span>
-        <h1 class="section-title">文化推廣與體驗服務項目</h1>
-        <p class="section-desc" style="max-width: 640px; margin: 0 auto;">
-          從個人零基礎體驗、校園社團講座到企業團隊建立，我們為不同族群量身打造無壓力的街舞文化入門方案。
-        </p>
-      </div>
-    </section>
-
-    <!-- 三大推廣方案 -->
-    <section class="section">
-      <div class="container grid-3">
-        <!-- 方案 1 -->
-        <article class="card">
-          <div>
-            <div class="card-tag">FOR BEGINNERS · 90 分鐘</div>
-            <h2 class="card-title">零基礎週末體驗營</h2>
-            <p class="card-text">
-              專為完全沒跳過舞的大學生與上班族設計。單堂完整體驗四大舞種核心律動，小班制教學確保每位學員都能跟上節奏。
-            </p>
-            <ul style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.8;">
-              <li>✓ 音樂節拍與基礎律動拆解</li>
-              <li>✓ 單一舞種經典步伐實戰</li>
-              <li>✓ 贈送課後練習歌單與動作筆記</li>
-            </ul>
-          </div>
-          <a href="contact.html?plan=beginner" class="btn btn-primary">預約週末體驗營</a>
-        </article>
-
-        <!-- 方案 2 -->
-        <article class="card" style="border-color: rgba(0, 229, 255, 0.4);">
-          <div>
-            <div class="card-tag">FOR SCHOOLS · 2 小時</div>
-            <h2 class="card-title">校園社團文化講座</h2>
-            <p class="card-text">
-              協助高中職與大專院校熱舞社建立扎實文化觀念，由資深講師親自示範四大舞種歷史脈絡、音樂差異與基本功訓練法。
-            </p>
-            <ul style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.8;">
-              <li>✓ 四大舞種歷史與音樂演進解析</li>
-              <li>✓ 社團迎新示範與基礎律動團練</li>
-              <li>✓ 開放社團幹部課程規劃諮詢</li>
-            </ul>
-          </div>
-          <a href="contact.html?plan=campus" class="btn btn-secondary">申請校園合作講座</a>
-        </article>
-
-        <!-- 方案 3 -->
-        <article class="card">
-          <div>
-            <div class="card-tag">FOR CORPORATE · 客製化</div>
-            <h2 class="card-title">企業 Team Building 工作坊</h2>
-            <p class="card-text">
-              打破傳統室內講座框架，透過歡樂的 Locking 互動與 Hip-Hop 節奏遊戲，讓跨部門同仁在笑聲中釋放壓力、建立團隊默契。
-            </p>
-            <ul style="color: var(--text-muted); font-size: 0.92rem; margin-bottom: 24px; line-height: 1.8;">
-              <li>✓ 依企業人數與場地客製活動流程</li>
-              <li>✓ 零運動傷害風險的趣味律動設計</li>
-              <li>✓ 可搭配企業家庭日或尾牙快閃排練</li>
-            </ul>
-          </div>
-          <a href="contact.html?plan=corporate" class="btn btn-primary">洽詢企業工作坊報價</a>
-        </article>
-      </div>
-    </section>
-
-    <!-- 30 秒舞種推薦小測驗 -->
-    <section class="section" style="padding-top: 0;">
-      <div class="container">
-        <div class="quiz-box">
-          <span class="section-tag">30-SEC STYLE FINDER</span>
-          <h2 class="card-title" style="font-size: 1.8rem;">30 秒測出最適合你的入門舞種</h2>
-          <p style="color: var(--text-muted);">點選下方最符合你個性或期待的選項，立即獲得專屬推薦：</p>
-
-          <div class="quiz-options">
-            <button class="quiz-option-btn" data-recommend="hiphop">
-              <strong>A. 喜歡自然隨性、聽重節奏音樂就想點頭</strong><br>
-              <small style="color: var(--text-muted);">希望動作帥氣自然、能融入各種流行音樂</small>
-            </button>
-            <button class="quiz-option-btn" data-recommend="popping">
-              <strong>B. 喜歡研究細節與身體精準控制</strong><br>
-              <small style="color: var(--text-muted);">對機械定格、電流波浪等酷炫視覺效果充滿好奇</small>
-            </button>
-            <button class="quiz-option-btn" data-recommend="house">
-              <strong>C. 渴望下班後盡情流汗、享受輕快節奏</strong><br>
-              <small style="color: var(--text-muted);">喜歡快速輕盈的腳步移動與有氧運動般的暢快感</small>
-            </button>
-            <button class="quiz-option-btn" data-recommend="locking">
-              <strong>D. 個性開朗、喜歡歡樂且具互動感的氛圍</strong><br>
-              <small style="color: var(--text-muted);">想透過充滿活力的 Funk 音樂釋放壓力、認識新朋友</small>
-            </button>
-          </div>
-
-          <div class="quiz-result" id="quizResult">
-            <div style="font-size: 0.9rem; color: var(--accent-secondary); font-weight: 700;">你的專屬推薦舞種：</div>
-            <h3 id="quizStyleName" style="font-family: var(--font-display); font-size: 1.6rem; margin: 6px 0;"></h3>
-            <p id="quizStyleReason" style="color: var(--text-main); margin-bottom: 16px;"></p>
-            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-track-cta="Quiz-YouTube推薦教學">
-              前往 YouTube 觀看該舞種入門影片 ↗
-            </a>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <strong style="color: var(--text-main); font-family: var(--font-display); font-size: 1.2rem;">STREET DANCE CULTURE</strong>
-          <p style="margin-top: 6px;">致力於推廣純粹、友善且具文化深度的四大街舞教育。</p>
-        </div>
-        <div class="footer-links">
-          <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-YouTube">YouTube 頻道</a>
-          <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-Instagram">Instagram</a>
-          <a href="https://line.me" target="_blank" rel="noopener noreferrer" data-track-cta="Footer-LINE">LINE 官方帳號</a>
-        </div>
-      </div>
-      <p>© 2026 街舞舞種 Street Dance Culture. All Rights Reserved.</p>
-    </div>
-  </footer>
-
-  <script src="js/script.js"></script>
-</body>
-</html><!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>聯絡方式｜街舞舞種 STREET DANCE CULTURE</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-  <header class="site-header">
-    <div class="container nav-wrapper">
-      <a href="index.html" class="brand-logo">
-        <span>STREET DANCE</span>
-        <span class="brand-badge">CULTURE</span>
-      </a>
-      <button class="nav-toggle" id="navToggle" aria-label="開啟導覽選單" aria-expanded="false">☰</button>
-      <nav aria-label="主導覽列">
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="index.html" class="nav-link">首頁</a></li>
-          <li><a href="team.html" class="nav-link">專業團隊</a></li>
-          <li><a href="services.html" class="nav-link">服務項目</a></li>
-          <li><a href="contact.html" class="nav-link active">聯絡方式</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main>
-    <section class="page-banner">
-      <div class="container">
-        <span class="section-tag">CONNECT & FOLLOW</span>
-        <h1 class="section-title">聯絡我們與官方影音頻道</h1>
-        <p class="section-desc" style="max-width: 640px; margin: 0 auto;">
-          無論你想報名新手體驗營、邀請講師舉辦校園講座，或追蹤每週更新的免費街舞教學影片，都能在這裡立即聯繫我們。
-        </p>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="container grid-2">
-        <!-- 左側：預約與合作表單 -->
-        <div class="form-box">
-          <h2 class="card-title" style="margin-bottom: 8px;">線上預約與合作諮詢</h2>
-          <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
-            填寫下方資訊，推廣團隊將於 24 小時內透過 Email 或 LINE 與你聯繫。
-          </p>
-
-          <form id="contactForm" novalidate>
-            <div class="form-group">
-              <label for="userName" class="form-label">您的姓名 / 單位名稱 *</label>
-              <input type="text" id="userName" class="form-control" placeholder="例如：王小明 / 國立政治大學熱舞社">
-              <div class="error-msg" id="nameError">請輸入您的姓名或單位名稱</div>
-            </div>
-
-            <div class="form-group">
-              <label for="userContact" class="form-label">Email 或 LINE ID *</label>
-              <input type="text" id="userContact" class="form-control" placeholder="例如：name@example.com 或 LINE ID">
-              <div class="error-msg" id="contactError">請輸入有效的 Email 或 LINE ID 以便聯繫</div>
-            </div>
-
-            <div class="form-group">
-              <label for="serviceType" class="form-label">想諮詢的推廣項目</label>
-              <select id="serviceType" class="form-control">
-                <option value="beginner">零基礎週末體驗營</option>
-                <option value="campus">校園社團文化講座</option>
-                <option value="corporate">企業 Team Building 工作坊</option>
-                <option value="other">其他文化推廣合作</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="userMessage" class="form-label">補充說明或感興趣的舞種</label>
-              <textarea id="userMessage" rows="4" class="form-control" placeholder="例如：想體驗 Hip-Hop 與 Locking，預計參與人數約 20 人..."></textarea>
-            </div>
-
-            <button type="submit" class="btn btn-primary" style="width: 100%;">送出諮詢表單</button>
-
-            <div class="form-success" id="formSuccess">
-              <strong>✓ 已成功收到您的諮詢！</strong><br>
-              我們將於 1 個工作天內主動與您聯繫，也歡迎直接加入右側官方 LINE 帳號加速確認。
-            </div>
-          </form>
-        </div>
-
-        <!-- 右側：官方社群導流中心（15% KPI 核心轉換區） -->
-        <div>
-          <div class="form-box" style="margin-bottom: 24px;">
-            <span class="section-tag">OFFICIAL CHANNELS</span>
-            <h2 class="card-title" style="margin-bottom: 8px;">追蹤官方社群，免費看完整教學</h2>
-            <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px;">
-              每週更新四大舞種基本律動分解影片與經典歌單，立即追蹤不錯過最新推廣活動：
-            </p>
-
-            <a href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="social-card" data-track-cta="Contact-YouTube頻道">
-              <div>
-                <strong style="display: block; font-size: 1.05rem;">YouTube｜街舞舞種教學頻道</strong>
-                <small style="color: var(--text-muted);">觀看 10 分鐘零基礎律動分解與經典歌單</small>
-              </div>
-              <span style="color: var(--accent-primary); font-weight: 700;">前往觀看 ↗</span>
-            </a>
-
-            <a href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" class="social-card" data-track-cta="Contact-Instagram">
-              <div>
-                <strong style="display: block; font-size: 1.05rem;">Instagram｜@streetdance.culture</strong>
-                <small style="color: var(--text-muted);">查看講師示範短片、週末體驗營最新場次</small>
-              </div>
-              <span style="color: var(--accent-secondary); font-weight: 700;">立即追蹤 ↗</span>
-            </a>
-
-            <a href="https://line.me" target="_blank" rel="noopener noreferrer" class="social-card" data-track-cta="Contact-LINE官方帳號">
-              <div>
-                <strong style="display: block; font-size: 1.05rem;">LINE 官方帳號｜一對一課程諮詢</strong>
-                <small style="color: var(--text-muted);">領取《四大舞種入門懶人包》與體驗優惠</small>
-              </div>
-              <span style="color: var(--accent-secondary); font-weight: 700;">加入好友 ↗</span>
-            </a>
-          </div>
-
-          <div class="card" style="padding: 22px 28px;">
-            <div class="card-tag">STUDIO & OFFICE</div>
-            <p style="font-size: 0.95rem; color: var(--text-muted);">
-              <strong>推廣據點：</strong>台北市文山區 / 信義區合作排練空間<br>
-              <strong>服務時間：</strong>週二至週日 13:00 – 21:30
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
