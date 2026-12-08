@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Street Dance Culture - 共用設計系統與 RWD 樣式表
+   Street Dance Culture - 完整升級版共用設計系統與 RWD 樣式表
    ========================================================================== */
 
 :root {
@@ -204,6 +204,11 @@ img {
   transition: var(--transition);
 }
 
+.btn-sm {
+  padding: 8px 14px;
+  font-size: 0.86rem;
+}
+
 .btn-primary {
   background-color: var(--accent-primary);
   color: #FFFFFF;
@@ -238,10 +243,46 @@ img {
 }
 
 /* ==========================================================================
+   街頭動態跑馬燈 (Infinite Ticker)
+   ========================================================================== */
+.ticker-wrap {
+  width: 100%;
+  overflow: hidden;
+  background: var(--accent-primary);
+  color: #fff;
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 24s linear infinite;
+}
+
+.ticker-wrap:hover .ticker-track {
+  animation-play-state: paused;
+}
+
+.ticker-item {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  padding: 0 32px;
+  white-space: nowrap;
+}
+
+@keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ==========================================================================
    首頁 Hero 視覺區 & 內頁標頭
    ========================================================================== */
 .hero {
-  padding: 100px 0 90px;
+  padding: 90px 0 110px;
   background: radial-gradient(circle at 80% 20%, rgba(255, 59, 48, 0.16), transparent 45%),
               radial-gradient(circle at 15% 80%, rgba(0, 229, 255, 0.12), transparent 40%);
   border-bottom: 1px solid var(--border-color);
@@ -249,7 +290,7 @@ img {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
+  grid-template-columns: 1.15fr 0.85fr;
   gap: 48px;
   align-items: center;
 }
@@ -266,7 +307,7 @@ img {
 }
 
 .hero-subtitle {
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   color: var(--text-muted);
   margin-bottom: 32px;
   max-width: 560px;
@@ -282,7 +323,7 @@ img {
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
-  padding: 32px;
+  padding: 28px;
   position: relative;
 }
 
@@ -290,7 +331,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 24px;
+  margin-bottom: 18px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border-color);
 }
@@ -325,6 +366,13 @@ img {
   100% { height: 42px; }
 }
 
+.synth-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+
 .page-banner {
   padding: 64px 0 48px;
   background: linear-gradient(180deg, rgba(24, 26, 34, 0.9) 0%, var(--bg-primary) 100%);
@@ -333,7 +381,39 @@ img {
 }
 
 /* ==========================================================================
-   網格與卡片共用樣式 (Grid & Cards)
+   數據亮點計數器 (Stats Counter Bar)
+   ========================================================================== */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 32px;
+  margin-top: -48px;
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+.stat-number {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--accent-secondary);
+  line-height: 1.1;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-top: 6px;
+}
+
+/* ==========================================================================
+   網格、卡片與舞種橫幅 (Grid, Cards & Style Banners)
    ========================================================================== */
 .grid-2 {
   display: grid;
@@ -345,12 +425,6 @@ img {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 28px;
-}
-
-.grid-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 24px;
 }
 
 .card {
@@ -367,6 +441,52 @@ img {
 .card:hover {
   border-color: rgba(255, 59, 48, 0.5);
   transform: translateY(-4px);
+}
+
+.style-banner {
+  height: 140px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.style-banner.hiphop-bg {
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.35), rgba(13, 14, 18, 0.95));
+}
+.style-banner.popping-bg {
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.3), rgba(13, 14, 18, 0.95));
+}
+.style-banner.house-bg {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.35), rgba(13, 14, 18, 0.95));
+}
+.style-banner.locking-bg {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(13, 14, 18, 0.95));
+}
+
+.banner-bpm-pill {
+  align-self: flex-start;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  padding: 4px 10px;
+  border-radius: 50px;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+}
+
+.banner-watermark {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  font-weight: 700;
+  opacity: 0.2;
+  letter-spacing: 0.06em;
+  line-height: 1;
 }
 
 .card-tag {
@@ -390,13 +510,95 @@ img {
   margin-bottom: 20px;
 }
 
-/* 篩選器按鈕列 */
 .filter-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
   margin-bottom: 36px;
+}
+
+/* ==========================================================================
+   文化演進時間軸 (1970s - 1980s Culture Timeline)
+   ========================================================================== */
+.timeline {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  padding-left: 28px;
+  border-left: 2px solid var(--accent-secondary);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 28px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  transition: var(--transition);
+}
+
+.timeline-item:hover {
+  border-color: var(--accent-secondary);
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -37px;
+  top: 26px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  border: 3px solid var(--bg-primary);
+}
+
+.timeline-year {
+  font-family: var(--font-display);
+  color: var(--accent-secondary);
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+/* ==========================================================================
+   四大舞種橫向維度對比表 (Style Matrix Table)
+   ========================================================================== */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  text-align: left;
+}
+
+.matrix-table th,
+.matrix-table td {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.matrix-table th {
+  background: rgba(255, 255, 255, 0.04);
+  font-family: var(--font-display);
+  color: var(--accent-secondary);
+  letter-spacing: 0.05em;
+}
+
+.matrix-table tr:hover td {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.matrix-table tr:last-child td {
+  border-bottom: none;
 }
 
 /* ==========================================================================
@@ -506,21 +708,33 @@ img {
 }
 
 /* ==========================================================================
-   講師卡片與收合介紹 (Team Page)
+   講師卡片、黑膠歌單與收合介紹 (Team Page)
    ========================================================================== */
 .instructor-avatar {
-  height: 180px;
+  height: 170px;
   border-radius: var(--radius-sm);
   margin-bottom: 20px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 16px;
+  padding: 18px;
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.4rem;
+  font-size: 1.45rem;
   background: linear-gradient(135deg, #252836 0%, #14161D 100%);
   border-bottom: 3px solid var(--accent-primary);
+}
+
+.vinyl-box {
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 .bio-extra {
@@ -537,7 +751,7 @@ img {
 }
 
 /* ==========================================================================
-   舞種測驗與表單系統 (Services & Contact Pages)
+   舞種測驗、活動行事曆與表單系統 (Services & Contact Pages)
    ========================================================================== */
 .quiz-box,
 .form-box {
@@ -578,6 +792,28 @@ img {
   border-radius: var(--radius-md);
   background: rgba(255, 59, 48, 0.12);
   border: 1px solid var(--accent-primary);
+}
+
+.schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 20px 24px;
+  margin-bottom: 14px;
+}
+
+.badge-slot {
+  background: var(--accent-secondary-dim);
+  color: var(--accent-secondary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 50px;
 }
 
 .form-group {
@@ -700,9 +936,14 @@ img {
   .hero-grid,
   .grid-2,
   .grid-3,
-  .grid-4,
-  .quiz-options {
+  .quiz-options,
+  .stats-bar,
+  .synth-grid {
     grid-template-columns: 1fr;
+  }
+
+  .stats-bar {
+    margin-top: 24px;
   }
 
   .section {
@@ -711,5 +952,197 @@ img {
 
   .hero {
     padding: 64px 0;
+  }
+}/* ==========================================================================
+   舞者真實照片卡片與深度人物介紹擴充樣式
+   ========================================================================== */
+
+/* 首頁舞種卡片照片橫幅 */
+.style-photo-banner {
+  position: relative;
+  height: 210px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.style-photo-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transition: transform 0.45s ease;
+}
+
+.card:hover .style-photo-banner img {
+  transform: scale(1.06);
+}
+
+.style-photo-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 14, 18, 0.25) 0%, rgba(13, 14, 18, 0.88) 100%);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 專業團隊頁 (team.html) 舞者寫真與檔案 */
+.dancer-photo-wrap {
+  position: relative;
+  height: 290px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-bottom: 3px solid var(--accent-primary);
+}
+
+.dancer-photo-wrap.cyan-border {
+  border-bottom-color: var(--accent-secondary);
+}
+
+.dancer-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  transition: transform 0.45s ease;
+}
+
+.card:hover .dancer-photo-wrap img {
+  transform: scale(1.05);
+}
+
+.dancer-photo-caption {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(13, 14, 18, 0.1) 40%, rgba(13, 14, 18, 0.94) 100%);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.dancer-name {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.dancer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.dancer-pill {
+  font-size: 0.78rem;
+  padding: 3px 10px;
+  border-radius: 50px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+}
+
+.dancer-stats-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.dancer-stats-mini strong {
+  display: block;
+  font-family: var(--font-display);
+  color: var(--accent-secondary);
+  font-size: 1.05rem;
+}
+
+.dancer-stats-mini span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}/* ==========================================================================
+   學習路線圖 (Roadmap) & 學員真實心得 (Testimonials) 擴充樣式
+   ========================================================================== */
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.step-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 26px 22px;
+  position: relative;
+  transition: var(--transition);
+}
+
+.step-card:hover {
+  border-color: var(--accent-secondary);
+  transform: translateY(-4px);
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.1rem;
+  margin-bottom: 16px;
+}
+
+.review-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.review-stars {
+  color: #F59E0B;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+.review-author {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 960px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .grid-4 {
+    grid-template-columns: 1fr;
   }
 }
