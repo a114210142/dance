@@ -1146,3 +1146,55 @@ img {
     grid-template-columns: 1fr;
   }
 }
+
+/* 避免舞種名稱壓在照片上：名稱單獨放在照片下方 */
+.photo-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.photo-overlay {
+  position: absolute;
+  inset: 12px 12px auto 12px;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.photo-caption-title {
+  display: none;
+}
+
+.style-card-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 14px 0 8px;
+  color: var(--text-main);
+}
+
+.style-card-info {
+  margin-top: 14px;
+  padding: 16px 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(13, 14, 18, 0.92);
+  border: 1px solid var(--border-color);
+}
+
+.style-card-info .card-tag {
+  margin-bottom: 6px;
+}
+
+.style-card-info .card-text {
+  margin-bottom: 0;
+  color: var(--text-main);
+}
